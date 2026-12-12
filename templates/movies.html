@@ -1,0 +1,17 @@
+{% from "_poster.html" import poster_card with context %}
+{% extends "base.html" %}{% block title %}All movies: Seated{% endblock %}{% block content %}
+<h1>All movies</h1>
+<form method="get" action="{{ url_for('movies_page') }}" class="filter-bar">
+  <input type="search" name="q" placeholder="Search title or genre" value="{{ q }}">
+  <select name="genre" onchange="this.form.submit()">
+    <option value="">All genres</option>
+    {% for g in genres %}<option value="{{ g }}" {{ 'selected' if g == genre }}>{{ g }}</option>{% endfor %}
+  </select>
+  <button class="btn small" type="submit">Filter</button>
+  {% if genre or q %}<a class="btn ghost small" href="{{ url_for('movies_page') }}">Clear</a>{% endif %}
+</form>
+
+<div class="grid">{% for m in movies %}
+  {{ poster_card(m, badge=('Coming ' ~ m['badge']) if m['status'] == 'upcoming' else ('Booking closed' if m['status'] == 'archived' else None)) }}
+{% else %}<p class="muted">No movies match your filters.</p>{% endfor %}</div>
+{% endblock %}

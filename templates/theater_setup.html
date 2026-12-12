@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Register your theater: Seated{% endblock %}{% block content %}
+<form method="post" class="card narrow">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h1>Register your theater</h1>
+<p class="muted">Tell us about your venue. An admin reviews every new theater before it can go live and start listing showtimes.</p>
+<label>Theater name<input name="name" placeholder="e.g. Sathyam Cinemas" required></label>
+<label>City<input name="city" required></label>
+<label>Address<input name="address" placeholder="Optional"></label>
+<label>Number of screens<input type="number" name="screens" min="1" value="1"></label>
+<button class="btn full">Submit for review</button>
+</form>
+{% endblock %}

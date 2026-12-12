@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Settings: Seated{% endblock %}{% block content %}
+<h1>Settings</h1>
+<form method="post" class="card">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="form" value="notify">
+<h3>Notifications</h3>
+<label class="check"><input type="checkbox" name="notify_email" {{ 'checked' if u['notify_email'] }}> Email me booking confirmations and cancellations</label>
+<button class="btn">Save preferences</button>
+</form>
+<form method="post" class="card danger">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="form" value="delete">
+<h3>Delete account</h3>
+<p class="muted">This permanently deletes your account and every booking on it. This can't be undone.</p>
+<label>Confirm your password<input type="password" name="password" required></label>
+<button class="btn danger-btn" data-confirm="Permanently delete your account and all bookings?">Delete my account</button>
+</form>{% endblock %}

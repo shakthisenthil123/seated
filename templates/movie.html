@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% block title %}{{ m['title'] }}: Seated{% endblock %}{% block content %}
+<a class="back" href="{{ url_for('index') }}">&larr; All movies</a>
+<div class="movie-hero">
+  {% if m['poster_path'] %}<img class="movie-poster" src="{{ url_for('static', filename=m['poster_path']) }}" alt="{{ m['title'] }} poster">
+  {% else %}<div class="movie-poster placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div>{% endif %}
+  <div>
+    <h1>{{ m['title'] }}</h1><p class="muted">{{ m['genre'] }} &middot; {{ m['duration'] }} min{% if m['release_date'] %} &middot; releases {{ m['release_date'] }}{% endif %}</p>
+    <p class="lead">{{ m['description'] }}</p>
+    {% if user and user.role == 'user' %}
+    <form method="post" action="{{ url_for('wishlist_toggle', mid=m['id']) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <button class="btn ghost small">{{ '♥ In your wishlist' if m['id'] in wishlist_ids else '♡ Add to wishlist' }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if embed %}
+<h2>Trailer</h2>
+<div class="trailer-wrap"><iframe src="{{ embed }}" title="{{ m['title'] }} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+{% endif %}
+
+<h2>Showtimes</h2>
+{% if strip %}
+{% if has_prev or has_next %}
+<div class="week-nav">
+  {% if has_prev %}<a class="btn ghost small" href="{{ url_for('movie', mid=m['id'], page=page-1) }}">&larr; Earlier</a>{% else %}<span></span>{% endif %}
+  {% if has_next %}<a class="btn ghost small" href="{{ url_for('movie', mid=m['id'], page=page+1) }}">Later &rarr;</a>{% endif %}
+</div>
+{% endif %}
+<div class="date-strip">{% for d in strip %}
+<a class="date-chip {{ 'active' if d.iso == picked }}" href="{{ url_for('movie', mid=m['id'], date=d.iso, page=page) }}">
+  <span class="dow">{{ d.label.split(' ')[0] }}</span><span class="dom">{{ d.label.split(' ')[1] }}</span>
+  {% if d.is_today %}<span class="today-dot"></span>{% endif %}
+</a>{% endfor %}</div>
+
+{% for theatre, shows in theatres.items() %}
+<h3 class="theatre-name">{{ theatre }}</h3>
+<div class="time-row">{% for s in shows %}
+<a class="time-chip" href="{{ url_for('show_seats', sid=s['id']) }}">{{ s['show_time'][11:16] }}<span class="muted small">₹{{ s['price'] }}</span></a>
+{% endfor %}</div>
+{% endfor %}
+{% else %}<p class="muted">No upcoming shows for this movie yet. Wishlist it to know when tickets open.</p>{% endif %}
+{% endblock %}

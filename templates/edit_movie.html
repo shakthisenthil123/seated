@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block title %}Edit {{ m['title'] }}: Seated{% endblock %}{% block content %}
+<a class="back" href="{{ url_for('admin_page') }}">&larr; Admin</a>
+<h1>Edit movie</h1>
+<div class="two stack-mobile">
+<form method="post" class="card" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Title<input name="title" value="{{ m['title'] }}" required></label>
+<label>Genre<input name="genre" value="{{ m['genre'] }}" required></label>
+<div class="two"><label>Minutes<input type="number" name="duration" value="{{ m['duration'] }}" required></label>
+<label>Release date<input type="date" name="release_date" value="{{ m['release_date'] or '' }}"></label></div>
+<label>Trailer URL (YouTube)<input name="trailer_url" value="{{ m['trailer_url'] or '' }}" placeholder="https://www.youtube.com/watch?v=..."></label>
+<label>Description<input name="description" value="{{ m['description'] }}" required></label>
+<button class="btn">Save changes</button>
+</form>
+
+<div class="card">
+<h3>Poster</h3>
+{% if m['poster_path'] %}
+<img class="edit-poster-preview" src="{{ url_for('static', filename=m['poster_path']) }}" alt="{{ m['title'] }} poster">
+{% else %}
+<div class="edit-poster-preview placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div>
+{% endif %}
+<form method="post" enctype="multipart/form-data" class="inline-form-block">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="title" value="{{ m['title'] }}"><input type="hidden" name="genre" value="{{ m['genre'] }}">
+<input type="hidden" name="duration" value="{{ m['duration'] }}"><input type="hidden" name="release_date" value="{{ m['release_date'] or '' }}">
+<input type="hidden" name="trailer_url" value="{{ m['trailer_url'] or '' }}"><input type="hidden" name="description" value="{{ m['description'] }}">
+<label>Replace poster<input type="file" name="poster_image" accept=".png,.jpg,.jpeg,.webp,.gif"></label>
+<p class="hint">Uploading here saves immediately without touching the fields on the left.</p>
+<button class="btn ghost small">Upload new poster</button>
+</form>
+{% if m['poster_path'] %}
+<form method="post" data-confirm="Remove this poster and use the placeholder icon instead?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="title" value="{{ m['title'] }}"><input type="hidden" name="genre" value="{{ m['genre'] }}">
+<input type="hidden" name="duration" value="{{ m['duration'] }}"><input type="hidden" name="release_date" value="{{ m['release_date'] or '' }}">
+<input type="hidden" name="trailer_url" value="{{ m['trailer_url'] or '' }}"><input type="hidden" name="description" value="{{ m['description'] }}">
+<input type="hidden" name="remove_poster" value="1">
+<button class="btn ghost small danger-text">Remove poster</button>
+</form>
+{% endif %}
+</div>
+</div>
+{% endblock %}

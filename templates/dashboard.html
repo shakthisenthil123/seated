@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}My bookings: Seated{% endblock %}{% block content %}
+<h1>Hi, {{ user['name'] }}</h1>
+
+<div class="stats">
+  <div class="card stat"><span class="muted">Upcoming</span><b class="big">{{ stats['Upcoming'] }}</b></div>
+  <div class="card stat"><span class="muted">Total spent</span><b class="big">{{ stats['Total spent'] }}</b></div>
+  <div class="card stat"><span class="muted">Wishlist</span><b class="big">{{ stats['Wishlist'] }}</b> <a href="{{ url_for('wishlist_page') }}" class="muted small">view &rarr;</a></div>
+</div>
+
+<div class="tabs dash-tabs" role="tablist">
+  <button class="tab-btn active" data-target="upcoming">Upcoming</button>
+  <button class="tab-btn" data-target="past">Past &amp; cancelled</button>
+</div>
+
+<div class="tab-content" data-content="upcoming">
+{% set upcoming = bookings|selectattr('is_upcoming')|list %}
+{% for b in upcoming %}<div class="ticket">
+<div><h3>{{ b['title'] }}</h3><span class="muted">{{ b['theatre'] }} &middot; {{ b['show_time'][:16] }}</span></div>
+<div><span class="label">Seats</span><b>{{ b['seat_text'] }}</b></div>
+<div><span class="label">Paid</span><b>₹{{ b['amount'] }}</b></div>
+<div><span class="tag confirmed">{{ b['countdown'] }}</span></div>
+{% if b['cancellable'] %}
+<form method="post" action="{{ url_for('cancel', bid=b['id']) }}" data-confirm="Cancel this booking? Refund is 100% if the show is 24+ hours away, otherwise 50%.">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Cancel</button></form>
+{% endif %}
+</div>{% else %}<p class="muted">Nothing coming up. <a href="{{ url_for('index') }}">Find a movie</a>.</p>{% endfor %}
+</div>
+
+<div class="tab-content hidden" data-content="past">
+{% set past = bookings|rejectattr('is_upcoming')|list %}
+{% for b in past %}<div class="ticket {{ b['status']|lower }}">
+<div><h3>{{ b['title'] }}</h3><span class="muted">{{ b['theatre'] }} &middot; {{ b['show_time'][:16] }}</span></div>
+<div><span class="label">Seats</span><b>{{ b['seat_text'] }}</b></div>
+<div><span class="label">Paid</span><b>₹{{ b['amount'] }}</b></div>
+<div><span class="tag {{ b['status']|lower }}">{{ b['status'] }}</span>
+{% if b['status'] == 'Cancelled' %}<span class="muted small">Refund ₹{{ b['refund'] }}</span>{% else %}<span class="muted small">{{ b['payment_ref'] }}</span>{% endif %}</div>
+</div>{% else %}<p class="muted">No past bookings yet.</p>{% endfor %}
+</div>
+{% endblock %}

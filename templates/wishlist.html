@@ -1,0 +1,5 @@
+{% from "_poster.html" import poster_card with context %}
+{% extends "base.html" %}{% block title %}My wishlist: Seated{% endblock %}{% block content %}
+<h1>Your wishlist</h1>
+<div class="grid">{% for m in movies %}{{ poster_card(m) }}{% else %}<p class="muted">Nothing saved yet. Tap the heart on any movie to add it here.</p>{% endfor %}</div>
+{% endblock %}

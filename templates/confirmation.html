@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Booking confirmed: Seated{% endblock %}{% block content %}
+<div class="confirm-wrap">
+<div class="confirm-badge">✓</div>
+<h1>You're booked</h1>
+<p class="muted">A confirmation has been sent to your account. Show this at the counter.</p>
+
+<div class="receipt">
+  <div class="receipt-top">
+    <div>
+      <h2>{{ b['title'] }}</h2>
+      <p class="muted">{{ b['theatre'] }}</p>
+      <p class="muted">{{ b['show_time'][:16] }}</p>
+    </div>
+    {% if b['poster_path'] %}<img src="{{ url_for('static', filename=b['poster_path']) }}" alt="" class="receipt-poster">{% endif %}
+  </div>
+  <div class="receipt-row"><span class="label">Seats</span><b>{{ b['seat_text'] }}</b></div>
+  <div class="receipt-row"><span class="label">Booking ref</span><b>#{{ b['id'] }}</b></div>
+  <div class="receipt-row"><span class="label">Payment ref</span><b>{{ b['payment_ref'] }}</b></div>
+  <div class="receipt-row"><span class="label">Paid via</span><b>{{ 'Card' if b['payment_method']=='card' else 'UPI' }}</b></div>
+  <div class="receipt-dashes"></div>
+  <div class="receipt-row"><span class="label">Tickets</span><span>₹{{ b['subtotal'] }}</span></div>
+  <div class="receipt-row"><span class="label">Convenience fee</span><span>₹{{ b['fee'] }}</span></div>
+  <div class="receipt-row total"><span class="label">Total paid</span><b>₹{{ b['amount'] }}</b></div>
+  <div class="barcode" aria-hidden="true"></div>
+</div>
+
+<div class="confirm-actions">
+  <button class="btn ghost" onclick="window.print()">Print ticket</button>
+  <a class="btn" href="{{ url_for('dashboard') }}">Go to my bookings</a>
+</div>
+</div>
+{% endblock %}

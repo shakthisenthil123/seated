@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Payment: Seated{% endblock %}{% block content %}
+<div class="pay-wrap">
+<form method="post" class="card pay-card">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h1>Payment</h1>
+<p class="muted">Your seats are held for <b id="timer" data-left="{{ left }}"></b></p>
+
+<div class="tabs" role="tablist">
+  <label class="tab"><input type="radio" name="method" value="card" checked> Card</label>
+  <label class="tab"><input type="radio" name="method" value="upi"> UPI</label>
+</div>
+
+<div class="tab-panel" data-panel="card">
+  <label>Name on card<input name="name" placeholder="As printed on the card"></label>
+  <label>Card number<input id="card" name="card" inputmode="numeric" placeholder="4242 4242 4242 4242"></label>
+  <div class="two"><label>Expiry<input id="exp" name="exp" placeholder="MM/YY" maxlength="5"></label><label>CVV<input name="cvv" maxlength="3" inputmode="numeric"></label></div>
+</div>
+<div class="tab-panel hidden" data-panel="upi">
+  <label>UPI ID<input name="upi" placeholder="yourname@bank"></label>
+</div>
+
+<button class="btn full">Pay ₹{{ b['amount'] }}</button>
+<p class="hint">Demo gateway: any 16-digit card or upi-looking ID works, no money moves.</p>
+</form>
+
+<div class="card summary-card">
+<h3>Order summary</h3>
+<p class="muted">{{ b['title'] }}</p>
+<p class="muted small">{{ b['theatre'] }} &middot; {{ b['show_time'][:16] }}</p>
+<p class="muted small">Seats: <b>{{ b['seat_text'] }}</b></p>
+<table class="breakdown">
+<tr><td>Tickets</td><td>₹{{ b['subtotal'] }}</td></tr>
+<tr><td>Convenience fee</td><td>₹{{ b['fee'] }}</td></tr>
+<tr class="total"><td>Total</td><td>₹{{ b['amount'] }}</td></tr>
+</table>
+</div>
+</div>
+{% endblock %}

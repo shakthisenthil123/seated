@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Seated{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<nav>
+  <div class="nav-top">
+    <a class="logo" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='logo.png') }}" alt="Seated"></a>
+    <form class="search" method="get" action="{{ url_for('index') }}" role="search">
+      <input type="search" name="q" placeholder="Search movies or genres" value="{{ search or '' }}" aria-label="Search movies">
+      <button type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+    </form>
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+  <div class="navlinks" id="navlinks">
+    <a href="{{ url_for('movies_page') }}" class="{{ 'active' if request.endpoint=='movies_page' }}">Movies</a>
+  {% if user %}
+    {% if user.role == 'user' %}
+    <a href="{{ url_for('wishlist_page') }}" class="{{ 'active' if request.endpoint=='wishlist_page' }}">Wishlist</a>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">My bookings</a>
+    {% elif user.role == 'theater' %}
+    <a href="{{ url_for('theater_dashboard') }}" class="{{ 'active' if request.endpoint in ('theater_dashboard','theater_setup') }}">My theater</a>
+    {% elif user.role == 'admin' %}
+    <a href="{{ url_for('admin_page') }}" class="{{ 'active' if request.endpoint=='admin_page' }}">Admin</a>
+    {% endif %}
+    <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint=='profile' }}">Profile</a>
+    <a href="{{ url_for('settings') }}" class="{{ 'active' if request.endpoint=='settings' }}">Settings</a>
+    <a href="{{ url_for('logout') }}">Log out</a>
+  {% else %}
+    <a href="{{ url_for('login') }}">Log in</a><a class="btn small" href="{{ url_for('register') }}">Sign up</a>
+  {% endif %}
+  </div>
+</nav>
+<main>{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer>Seated, a demo movie ticket booking app.</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

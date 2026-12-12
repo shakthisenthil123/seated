@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block title %}{{ theater['name'] }}: Seated{% endblock %}{% block content %}
+<h1>{{ theater['name'] }}</h1>
+<p class="muted">{{ theater['city'] }}{% if theater['address'] %} &middot; {{ theater['address'] }}{% endif %} &middot; {{ theater['screens'] }} screen(s)</p>
+
+{% if theater['status'] == 'pending' %}
+<div class="card status-card pending">
+  <h3>Waiting for approval</h3>
+  <p class="muted">An admin needs to review your theater before you can add showtimes. Check back soon.</p>
+</div>
+{% elif theater['status'] == 'rejected' %}
+<div class="card status-card rejected">
+  <h3>This theater wasn't approved</h3>
+  <p class="muted">Contact the Seated team if you think this is a mistake.</p>
+</div>
+{% else %}
+<div class="stats">
+  <div class="card stat"><span class="muted">Revenue</span><b class="big">{{ stats['Revenue'] }}</b></div>
+  <div class="card stat"><span class="muted">Confirmed bookings</span><b class="big">{{ stats['Confirmed bookings'] }}</b></div>
+  <div class="card stat"><span class="muted">Showtimes</span><b class="big">{{ stats['Showtimes'] }}</b></div>
+</div>
+
+<form method="post" action="{{ url_for('theater_add_show') }}" class="card">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h3>Add a showtime</h3>
+{% if movies %}
+<label>Movie<select name="movie_id">{% for m in movies %}<option value="{{ m['id'] }}">{{ m['title'] }}</option>{% endfor %}</select></label>
+<label>Date and time<input type="datetime-local" name="show_time" required></label>
+<label>Price (₹)<input type="number" name="price" min="1" required></label>
+<button class="btn">Add showtime</button>
+{% else %}<p class="muted">No movies in the catalog yet, check back once the admin adds some.</p>{% endif %}
+</form>
+
+<h2>Your showtimes</h2>
+{% for s in shows %}<div class="row-link"><b>{{ s['title'] }}</b><span>{{ s['show_time'][:16] }}</span><span>₹{{ s['price'] }}</span>
+<form method="post" action="{{ url_for('theater_delete_show', sid=s['id']) }}" data-confirm="Remove this showtime and its bookings?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Remove</button></form></div>
+{% else %}<p class="muted">No showtimes yet, add your first one above.</p>{% endfor %}
+
+<h2>Recent bookings</h2>
+{% for b in bookings %}<div class="row-link"><b>#{{ b['id'] }} {{ b['uname'] }}</b><span>{{ b['title'] }}, {{ b['seat_text'] }}</span><span>₹{{ b['amount'] }} <span class="tag {{ b['status']|lower }}">{{ b['status'] }}</span></span>
+{% if b['status'] == 'Confirmed' %}<form method="post" action="{{ url_for('cancel', bid=b['id']) }}" data-confirm="Cancel and refund this booking?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="from" value="theater"><button class="btn ghost small">Cancel</button></form>{% else %}<span></span>{% endif %}</div>
+{% else %}<p class="muted">No bookings yet.</p>{% endfor %}
+{% endif %}
+{% endblock %}

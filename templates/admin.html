@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% block title %}Admin: Seated{% endblock %}{% block content %}
+<h1>Admin</h1>
+<div class="stats">{% for k, v in stats.items() %}<div class="card stat"><span class="muted">{{ k }}</span><b class="big">{{ v }}</b></div>{% endfor %}</div>
+
+{% set pending_theaters = theaters|selectattr('status','equalto','pending')|list %}
+{% if pending_theaters %}
+<h2>Theater requests <span class="tag pending">{{ pending_theaters|length }} waiting</span></h2>
+{% for t in pending_theaters %}<div class="row-link">
+<b>{{ t['name'] }}</b><span>{{ t['city'] }}</span><span class="muted small">{{ t['owner_name'] }} &middot; {{ t['owner_email'] }}</span>
+<span class="admin-row-actions">
+<form method="post" action="{{ url_for('theater_action', tid=t['id'], action='approve') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small">Approve</button></form>
+<form method="post" action="{{ url_for('theater_action', tid=t['id'], action='reject') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Reject</button></form>
+</span></div>{% endfor %}
+{% endif %}
+
+<div class="two stack-mobile">
+<form method="post" action="{{ url_for('add_movie') }}" class="card" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h3>Add movie</h3>
+<label>Title<input name="title" required></label><label>Genre<input name="genre" required></label>
+<div class="two"><label>Minutes<input type="number" name="duration" required></label><label>Release date<input type="date" name="release_date"></label></div>
+<label>Poster image<input type="file" name="poster_image" accept=".png,.jpg,.jpeg,.webp,.gif"></label>
+<p class="hint">PNG, JPG, WEBP or GIF, up to 6&nbsp;MB. Leave blank for a placeholder. Leave release date blank for a movie that's already showing.</p>
+<label>Trailer URL (YouTube)<input name="trailer_url" placeholder="https://www.youtube.com/watch?v=..."></label>
+<label>Description<input name="description" required></label><button class="btn">Add movie</button></form>
+<form method="post" action="{{ url_for('add_show') }}" class="card">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h3>Add show</h3>
+<p class="hint">For movies you're screening directly. Theater partners add their own showtimes from their dashboard.</p>
+<label>Movie<select name="movie_id">{% for m in all_movies %}<option value="{{ m['id'] }}">{{ m['title'] }}{{ ' (upcoming)' if m['release_date'] and m['release_date'] > today else '' }}</option>{% endfor %}</select></label>
+<label>Theatre<input name="theatre" required></label><label>Date and time<input type="datetime-local" name="show_time" required></label>
+<label>Price (₹)<input type="number" name="price" required></label><button class="btn">Add show</button></form>
+</div>
+
+<h2>Shows</h2>
+{% for s in shows %}<div class="row-link"><b>{{ s['title'] }}</b><span>{{ s['theatre'] }}</span><span>{{ s['show_time'][:16] }}</span>
+<form method="post" action="{{ url_for('delete', kind='show', oid=s['id']) }}" data-confirm="Delete this show and its bookings?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Delete</button></form></div>
+{% else %}<p class="muted">No shows yet.</p>{% endfor %}
+
+<h2>Currently screening</h2>
+{% for m in now_movies %}<div class="row-link">
+<span class="admin-thumb">{% if m['poster_path'] %}<img src="{{ url_for('static', filename=m['poster_path']) }}" alt="">{% else %}<span class="admin-thumb-placeholder"></span>{% endif %}</span>
+<b>{{ m['title'] }}</b><span>{{ m['genre'] }}</span>
+<span class="admin-row-actions">
+<a class="btn ghost small" href="{{ url_for('edit_movie', mid=m['id']) }}">Edit</a>
+<form method="post" action="{{ url_for('delete', kind='movie', oid=m['id']) }}" data-confirm="Delete this movie, its shows and bookings?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Delete</button></form>
+</span></div>
+{% else %}<p class="muted">Nothing currently screening.</p>{% endfor %}
+
+<h2>Upcoming releases</h2>
+<p class="muted">Movies with a future release date and no showtimes yet.</p>
+{% for m in upcoming_movies %}<div class="row-link">
+<span class="admin-thumb">{% if m['poster_path'] %}<img src="{{ url_for('static', filename=m['poster_path']) }}" alt="">{% else %}<span class="admin-thumb-placeholder"></span>{% endif %}</span>
+<b>{{ m['title'] }}</b><span>{{ m['genre'] }}</span><span class="tag upcoming">{{ m['release_date'] }}</span>
+<span class="admin-row-actions">
+<a class="btn ghost small" href="{{ url_for('edit_movie', mid=m['id']) }}">Edit</a>
+<form method="post" action="{{ url_for('delete', kind='movie', oid=m['id']) }}" data-confirm="Delete this movie?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Delete</button></form>
+</span></div>
+{% else %}<p class="muted">No upcoming releases queued.</p>{% endfor %}
+
+<h2>Theater partners</h2>
+{% for t in theaters %}<div class="row-link">
+<b>{{ t['name'] }}</b><span>{{ t['city'] }}</span><span class="muted small">{{ t['owner_email'] }}</span>
+<span class="tag {{ 'confirmed' if t['status']=='approved' else ('cancelled' if t['status']=='rejected' else 'pending') }}">{{ t['status']|title }}</span>
+{% if t['status'] == 'approved' %}<form method="post" action="{{ url_for('theater_action', tid=t['id'], action='reject') }}" data-confirm="Suspend this theater partner? They'll no longer be able to add showtimes.">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Suspend</button></form>
+{% elif t['status'] == 'rejected' %}<form method="post" action="{{ url_for('theater_action', tid=t['id'], action='approve') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Approve</button></form>{% else %}<span></span>{% endif %}
+</div>{% else %}<p class="muted">No theater partners yet.</p>{% endfor %}
+
+<h2>Customers</h2>
+{% for c in customers %}<div class="row-link">
+<b>{{ c['name'] }}</b><span class="muted small">{{ c['email'] }}</span><span class="muted small">joined {{ c['created'][:10] }}</span>
+<form method="post" action="{{ url_for('delete_user', uid=c['id']) }}" data-confirm="Remove this customer account and all their bookings?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost small">Remove</button></form>
+</div>{% else %}<p class="muted">No customers yet.</p>{% endfor %}
+
+<h2>All bookings</h2>
+{% for b in bookings %}<div class="row-link"><b>#{{ b['id'] }} {{ b['uname'] }}</b><span>{{ b['title'] }}, {{ b['seat_text'] }}</span><span>₹{{ b['amount'] }} <span class="tag {{ b['status']|lower }}">{{ b['status'] }}</span></span>
+{% if b['status'] == 'Confirmed' %}<form method="post" action="{{ url_for('cancel', bid=b['id']) }}" data-confirm="Cancel and refund this booking?">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="from" value="admin"><button class="btn ghost small">Cancel</button></form>{% else %}<span></span>{% endif %}</div>
+{% else %}<p class="muted">No bookings yet.</p>{% endfor %}{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ 'Sign up' if mode=='register' else 'Log in' }}: Seated{% endblock %}{% block content %}
+<form method="post" class="card narrow">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h1>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h1>
+{% if mode == 'register' %}<label>Full name<input name="name" required autocomplete="name"></label>{% endif %}
+<label>Email<input type="email" name="email" required autocomplete="email"></label>
+<label>Password<input type="password" name="password" required autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label>
+{% if mode == 'register' %}
+<label>Confirm password<input type="password" name="password2" required autocomplete="new-password"></label>
+<p class="hint">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.</p>
+<label>Account type</label>
+<div class="role-pick">
+  <label class="role-opt"><input type="radio" name="role" value="user" checked><span>Customer<small>Book tickets</small></span></label>
+  <label class="role-opt"><input type="radio" name="role" value="theater"><span>Theater partner<small>List your screenings</small></span></label>
+</div>
+{% endif %}
+<button class="btn full">{{ 'Sign up' if mode == 'register' else 'Log in' }}</button>
+<p class="muted">{% if mode == 'register' %}Have an account? <a href="{{ url_for('login') }}">Log in</a>{% else %}New here? <a href="{{ url_for('register') }}">Sign up</a>{% endif %}</p>
+</form>{% endblock %}

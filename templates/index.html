@@ -1,0 +1,15 @@
+{% from "_poster.html" import poster_card with context %}
+{% extends "base.html" %}{% block title %}Seated: Now showing{% endblock %}{% block content %}
+{% if search %}
+  <section class="hero"><h1>Results for "{{ search }}"</h1><p class="muted">{{ results|length }} movie(s) found. <a href="{{ url_for('index') }}">Clear search</a></p></section>
+  <div class="grid">{% for m in results %}{{ poster_card(m) }}{% else %}<p class="muted">No movies match that search.</p>{% endfor %}</div>
+{% else %}
+  <section class="hero"><h1>Now showing</h1><p class="muted">Pick a film, pick your seats, be in your seat by showtime.</p></section>
+  <div class="grid">{% for m in now_showing %}{{ poster_card(m) }}{% else %}<p class="muted">Nothing has upcoming shows right now.</p>{% endfor %}</div>
+
+  {% if coming_soon %}
+  <h2>Coming soon</h2><p class="muted">Upcoming releases, wishlist them to get notified once tickets open.</p>
+  <div class="grid">{% for m in coming_soon %}{{ poster_card(m, badge=m['release_date']) }}{% endfor %}</div>
+  {% endif %}
+{% endif %}
+{% endblock %}

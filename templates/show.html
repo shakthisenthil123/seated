@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Choose seats: Seated{% endblock %}{% block content %}
+<a class="back" href="{{ url_for('movie', mid=s['movie_id']) }}">&larr; {{ s['title'] }}</a>
+<h1>{{ s['title'] }}</h1><p class="muted">{{ s['theatre'] }} &middot; {{ s['show_time'][:16] }} &middot; ₹{{ s['price'] }} a seat</p>
+<div class="screen">Screen</div>
+<form method="post" action="{{ url_for('book', sid=s['id']) }}" id="seatForm" data-price="{{ s['price'] }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="seats">{% for r in rows %}<div class="srow"><b>{{ r }}</b>{% for c in cols %}{% set l = r ~ c %}<button type="button" class="seat{{ ' taken' if l in taken }}" data-seat="{{ l }}" aria-label="Seat {{ l }}" {{ 'disabled' if l in taken }}>{{ c }}</button>{% endfor %}</div>{% endfor %}</div>
+<div class="legend"><span class="swatch"></span> Free <span class="swatch picked"></span> Yours <span class="swatch taken"></span> Taken</div>
+<input type="hidden" name="seats" id="seatsInput">
+<div class="bar"><span id="summary">Select up to 8 seats</span><button class="btn" id="proceed" disabled>Continue to payment</button></div>
+</form>{% endblock %}
